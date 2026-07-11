@@ -149,6 +149,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import kotlinx.coroutines.delay
@@ -879,51 +880,73 @@ fun FlashScreen(
     flashSecurityPrompt?.let { prompt ->
         val item = selectedItem
         if (item != null) {
-            Dialog(onDismissRequest = { flashSecurityPrompt = null }) {
-                Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
-                    tonalElevation = 6.dp,
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.widthIn(max = 560.dp)
+            Dialog(
+                onDismissRequest = { flashSecurityPrompt = null },
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    Surface(
+                        shape = MaterialTheme.shapes.extraLarge,
+                        tonalElevation = 6.dp,
+                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 560.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
-                            Text(
-                                text = stringResource(R.string.flash_confirm),
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                        }
-                        Text(prompt.message)
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            TextButton(onClick = {
-                                flashSecurityPrompt = null
-                                onOpenSecuritySettings()
-                            }) {
-                                Text(stringResource(R.string.flash_open_security_settings))
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Icon(Icons.Default.Warning, null, tint = MaterialTheme.colorScheme.error)
+                                Text(
+                                    text = stringResource(R.string.flash_confirm),
+                                    style = MaterialTheme.typography.titleLarge
+                                )
                             }
-                            Spacer(Modifier.weight(1f))
-                            TextButton(onClick = { flashSecurityPrompt = null }) {
-                                Text(stringResource(R.string.cancel))
+                            Text(prompt.message)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        flashSecurityPrompt = null
+                                        onOpenSecuritySettings()
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp)
+                                ) {
+                                    Text(stringResource(R.string.flash_open_security_settings))
+                                }
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    TextButton(onClick = { flashSecurityPrompt = null }) {
+                                        Text(stringResource(R.string.cancel))
+                                    }
+                                    Button(
+                                        onClick = {
+                                            flashSecurityPrompt = null
+                                            allowLegacyBundleFallback = true
+                                            showFlashConfirm = true
+                                        },
+                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 10.dp)
+                                    ) {
+                                        Text(stringResource(R.string.flash_confirm))
+                                    }
+                                }
                             }
-                            Spacer(Modifier.width(8.dp))
-                            Button(
-                                onClick = {
-                                    flashSecurityPrompt = null
-                                    allowLegacyBundleFallback = true
-                                    showFlashConfirm = true
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                            ) { Text(stringResource(R.string.flash_confirm)) }
                         }
                     }
                 }
